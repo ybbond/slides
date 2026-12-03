@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optimasi Branch &amp; Bound pada TSP — UAS DAA UPH</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Persistent 5-Act Top Presenter Rail -->
+  <header class="atlas-rail" aria-label="Navigasi 5 Babak Presenter">
+    <button class="act-btn is-active" data-act="0" data-slide="0" type="button">
+      <span class="act-meta">01 · DAVIN</span>
+      <span class="act-name">Masalah &amp; Ledakan TSP</span>
+    </button>
+    <button class="act-btn" data-act="1" data-slide="3" type="button">
+      <span class="act-meta">02 · ROFIIF</span>
+      <span class="act-name">3 Strategi Optimasi</span>
+    </button>
+    <button class="act-btn" data-act="2" data-slide="6" type="button">
+      <span class="act-meta">03 · YOHANES</span>
+      <span class="act-name">Eksperimen 82 Uji</span>
+    </button>
+    <button class="act-btn" data-act="3" data-slide="9" type="button">
+      <span class="act-meta">04 · FIRMANSYAH</span>
+      <span class="act-name">Rute Karton 214 km</span>
+    </button>
+    <button class="act-btn" data-act="4" data-slide="11" type="button">
+      <span class="act-meta">05 · FERRY</span>
+      <span class="act-name">Trade-off &amp; Penutup</span>
+    </button>
+  </header>
+
+  <!-- Reveal.js 16:9 Presentation Stage -->
+  <div class="reveal-viewport">
+    <div class="reveal">
+      <div class="slides">
+
+        <!-- ============================================================ -->
+        <!-- BABAK 1: DAVIN SAVERO (Slide 1–3)                            -->
+        <!-- ============================================================ -->
+
+        <!-- SLIDE 1: Cover / Thesis -->
+        <section class="slide-contours" data-act="0" data-presenter="Davin Savero (01085250016)">
+          <div class="split-cover">
+            <div>
+              <h1>Optimasi Branch &amp; Bound pada Traveling Salesman Problem</h1>
+              <p class="lead">Bagaimana memangkas lebih dari 99% jalur pencarian yang sia-sia agar rute pengantaran tetap 100% optimal tanpa harus mengecek jutaan kemungkinan.</p>
+              <div class="markers-row">
+                <div>
+                  <div class="metric-val">&gt;99%</div>
+                  <div class="metric-lbl">Node pencarian dipangkas pada n &ge; 12</div>
+                </div>
+                <div>
+                  <div class="metric-val sage">214,0 km</div>
+                  <div class="metric-lbl">Rute optimal Jabodetabek (verifikasi Held-Karp)</div>
+                </div>
+                <div>
+                  <div class="metric-val sage">8,09&times;</div>
+                  <div class="metric-lbl">Percepatan puncak pada graf asimetris</div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="divider-left">
+              <div class="plate-caption">
+                <span>Peta Perbandingan · 12 Lokasi</span>
+                <span>Held-Karp Exact</span>
+              </div>
+              <div class="compare-stack">
+                <div class="compare-line">
+                  <div>
+                    <div class="state-tag pruned">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                      BASELINE DFS
+                    </div>
+                    <div class="big-figure pruned">17.392</div>
+                  </div>
+                  <div class="compare-note">node diperiksa<br><strong>12,79 ms</strong></div>
+                </div>
+                <div class="compare-line">
+                  <div>
+                    <div class="state-tag optimal">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+                      IMPROVED (NN + RCM + BFS)
+                    </div>
+                    <div class="big-figure optimal">340</div>
+                  </div>
+                  <div class="compare-note"><strong>node diperiksa</strong><br><strong>9,53 ms</strong> · 100% optimal</div>
+                </div>
+              </div>
+
+              <div class="atlas-plate" style="padding:14px 16px;">
+                <svg viewBox="0 0 460 185" width="100%" height="185" role="img" aria-label="Skema rute optimal 12 lokasi pengiriman karton Jabodetabek">
+                  <path d="M38 92 L104 42 L182 34 L254 56 L346 46 L414 92 L344 146 L238 154 L144 138 Z" fill="none" stroke="#B8332A" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M104 42 L238 154 M182 34 L344 146 M38 92 L254 56" fill="none" stroke="#4D6B59" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.55"/>
+                  <circle cx="38" cy="92" r="7" fill="#1D3545"/>
+                  <circle cx="104" cy="42" r="5" fill="#B8332A"/>
+                  <circle cx="182" cy="34" r="5" fill="#B8332A"/>
+                  <circle cx="254" cy="56" r="5" fill="#B8332A"/>
+                  <circle cx="346" cy="46" r="5" fill="#B8332A"/>
+                  <circle cx="414" cy="92" r="6" fill="#B8332A"/>
+                  <circle cx="344" cy="146" r="5" fill="#B8332A"/>
+                  <circle cx="238" cy="154" r="5" fill="#B8332A"/>
+                  <circle cx="144" cy="138" r="5" fill="#B8332A"/>
+                  <text x="14" y="138" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#1D3545">DEPOT</text>
+                  <text x="14" y="152" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#1D3545">TANGERANG</text>
+                  <text x="334" y="32" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#B8332A">CIKARANG</text>
+                  <text x="216" y="174" font-family="JetBrains Mono" font-size="11" fill="#4D6B59">DEPOK &rarr; SERPONG</text>
+                </svg>
+              </div>
+            </aside>
+          </div>
+          <aside class="notes">
+            <strong>[Davin — 1 menit]</strong> Selamat pagi/siang Bapak/Ibu dosen dan teman-teman. Kami kelompok DAA membawakan optimasi algoritma Branch and Bound untuk Traveling Salesman Problem. Intinya satu: di kanan terlihat studi kasus 12 titik Jabodetabek—metode standar memeriksa 17.392 cabang, sedangkan versi perbaikan kami cukup memeriksa 340 cabang dengan rute optimal yang sama persis, 214 km. Presentasi ini dibagi menjadi 5 babak oleh 5 anggota kami.
+          </aside>
+        </section>
+
+        <!-- SLIDE 2: Masalah TSP & Ledakan Kombinatorial -->
+        <section data-act="0" data-presenter="Davin Savero (01085250016)">
+          <h2>Mengapa Rute Pengantaran Cepat Meledak?</h2>
+          <div class="split-2">
+            <div>
+              <p>Pada <strong>Traveling Salesman Problem (TSP)</strong>, kurir berangkat dari satu gudang awal, wajib mengunjungi setiap lokasi tujuan tepat satu kali, lalu kembali ke gudang dengan total jarak seminimal mungkin.</p>
+              <ul class="point-list" style="margin-top:24px;">
+                <li>
+                  <svg class="point-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 19h20L12 2z"/><path d="M12 9v4M12 17h.01"/></svg>
+                  <div><strong>Pertumbuhan faktorial:</strong> Menambah satu kota saja melipatgandakan jumlah urutan rute secara drastis. Mengecek semua rute satu per satu mustahil dilakukan saat kota bertambah.</div>
+                </li>
+                <li>
+                  <svg class="point-icon sage" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                  <div><strong>Simetris vs Asimetris:</strong> Di peta nyata, jarak pergi dari A ke B sering berbeda dengan pulang dari B ke A karena jalan satu arah, tol, atau putar balik.</div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Ledakan Jumlah Kemungkinan Rute</span>
+                <span>(n &minus; 1)!</span>
+              </div>
+              <table class="atlas-table">
+                <thead>
+                  <tr>
+                    <th>Jumlah Kota</th>
+                    <th class="num">Kemungkinan Rute</th>
+                    <th>Gambaran Skala</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">6 kota</td>
+                    <td class="num">120</td>
+                    <td>Masih sangat ringan</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">10 kota</td>
+                    <td class="num">362.880</td>
+                    <td>Ratusan ribu urutan</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">12 kota</td>
+                    <td class="num">39.916.800</td>
+                    <td>Hampir 40 juta rute</td>
+                  </tr>
+                  <tr class="is-highlight">
+                    <td class="mono">16 kota</td>
+                    <td class="num">1,31 Triliun</td>
+                    <td>Mustahil dicek manual</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Davin — 1 menit]</strong> Di 6 kota hanya ada 120 kemungkinan rute, tapi naik ke 12 kota langsung melonjak ke hampir 40 juta rute, dan di 16 kota sudah 1,3 triliun rute! Selain itu di logistik nyata, rute bersifat asimetris karena jalan satu arah. Karena itulah kita butuh algoritma pencarian cerdas seperti Branch and Bound.
+          </aside>
+        </section>
+
+        <!-- SLIDE 3: Kelemahan Branch & Bound Standar (Baseline) -->
+        <section data-act="0" data-presenter="Davin Savero (01085250016)">
+          <h2>Mengapa Branch &amp; Bound Standar Masih Boros?</h2>
+          <div class="split-wide-left">
+            <div>
+              <p><strong>Branch &amp; Bound</strong> bekerja dengan memecah pilihan rute menjadi cabang pohon, lalu <strong>memangkas (pruning)</strong> cabang yang estimasi jarak minimalnya sudah lebih mahal daripada rekor terbaik sejauh ini.</p>
+              <ul class="point-list" style="margin-top:22px;">
+                <li>
+                  <svg class="point-icon muted" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  <div><strong>Rekor awal masih kosong (tak hingga):</strong> Di awal pencarian belum ada patokan jarak, sehingga cabang-cabang buruk tetap terlanjur ditelusuri.</div>
+                </li>
+                <li>
+                  <svg class="point-icon muted" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  <div><strong>Estimasi minimal terlalu longgar:</strong> Baseline hanya menjumlahkan jalan keluar termurah dari tiap kota, sehingga banyak cabang mahal terlihat "seolah-olah murah".</div>
+                </li>
+                <li>
+                  <svg class="point-icon muted" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  <div><strong>Menelusuri dalam dulu (DFS):</strong> Jika cabang pertama yang dimasuki ternyata mahal, algoritma tetap menghabiskan waktu turun sampai dasar sebelum berpindah.</div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Ilustrasi Pemangkasan Pohon</span>
+                <span>DFS Baseline</span>
+              </div>
+              <svg viewBox="0 0 420 320" width="100%" height="310" role="img" aria-label="Diagram pohon pencarian yang menunjukkan cabang yang dipangkas vs diteruskan">
+                <!-- Edges -->
+                <line x1="210" y1="36" x2="105" y2="112" stroke="#1D3545" stroke-width="2"/>
+                <line x1="210" y1="36" x2="315" y2="112" stroke="#1D3545" stroke-width="2"/>
+                <line x1="105" y1="112" x2="55" y2="200" stroke="#778791" stroke-width="1.8" stroke-dasharray="5 4"/>
+                <line x1="105" y1="112" x2="155" y2="200" stroke="#778791" stroke-width="1.8" stroke-dasharray="5 4"/>
+                <line x1="315" y1="112" x2="265" y2="200" stroke="#B8332A" stroke-width="3"/>
+                <line x1="315" y1="112" x2="365" y2="200" stroke="#778791" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+                <!-- Root -->
+                <circle cx="210" cy="36" r="22" fill="#1D3545"/>
+                <text x="210" y="41" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#FAF7F0">DEPOT</text>
+
+                <!-- Level 1 -->
+                <circle cx="105" cy="112" r="20" fill="#EBE5D8" stroke="#1D3545" stroke-width="2"/>
+                <text x="105" y="117" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="#1D3545">A</text>
+                <text x="105" y="148" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#536672">est. 240 km</text>
+
+                <circle cx="315" cy="112" r="20" fill="#FAF7F0" stroke="#B8332A" stroke-width="2.5"/>
+                <text x="315" y="117" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#B8332A">B</text>
+                <text x="315" y="148" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#B8332A">est. 185 km</text>
+
+                <!-- Level 2 Pruned & Optimal -->
+                <circle cx="55" cy="200" r="16" fill="#EBE5D8" stroke="#778791" stroke-width="1.5"/>
+                <path d="M45 190l20 20M65 190l-20 20" stroke="#B8332A" stroke-width="2.5"/>
+                <circle cx="155" cy="200" r="16" fill="#EBE5D8" stroke="#778791" stroke-width="1.5"/>
+                <path d="M145 190l20 20M165 190l-20 20" stroke="#B8332A" stroke-width="2.5"/>
+
+                <circle cx="265" cy="200" r="18" fill="#B8332A"/>
+                <text x="265" y="205" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#FAF7F0">OPT</text>
+
+                <circle cx="365" cy="200" r="16" fill="#EBE5D8" stroke="#778791" stroke-width="1.5"/>
+                <path d="M355 190l20 20M375 190l-20 20" stroke="#B8332A" stroke-width="2.5"/>
+
+                <!-- Legend -->
+                <line x1="20" y1="262" x2="400" y2="262" stroke="#1D3545" stroke-opacity="0.18"/>
+                <path d="M26 284l10 10M36 284l-10 10" stroke="#B8332A" stroke-width="2.5"/>
+                <text x="46" y="293" font-family="Atkinson Hyperlegible" font-size="14" fill="#2C414E">Dipangkas jika estimasi &ge; rekor terbaik</text>
+                <circle cx="31" cy="312" r="5" fill="#B8332A"/>
+                <text x="46" y="317" font-family="Atkinson Hyperlegible" font-size="14" font-weight="700" fill="#1D3545">Jalur prioritas menuju rute terpendek</text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Davin — 1 menit]</strong> Masalahnya di versi standar ada 3: patokan awal belum ada, estimasi jarak minimalnya terlalu longgar, dan DFS terlalu mudah terjebak di cabang yang mahal. Bagaimana kami memperbaiki ketiganya? Akan dijelaskan oleh Rofiif di babak berikutnya.
+          </aside>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- BABAK 2: ROFIIF ZUFAR ALLAM (Slide 4–6)                      -->
+        <!-- ============================================================ -->
+
+        <!-- SLIDE 4: Overview 3 Strategi Optimasi -->
+        <section data-act="1" data-presenter="Rofiif Zufar Allam (01085240018)">
+          <h2>Tiga Perbaikan Inti: Baseline vs Improved</h2>
+          <p style="margin-bottom:26px;">Kami tidak mengubah jaminan hasil eksak Branch &amp; Bound — kami memperketat <strong>patokan awal</strong>, <strong>cara menaksir jarak</strong>, dan <strong>urutan kunjungan cabang</strong>.</p>
+
+          <div class="atlas-plate">
+            <table class="atlas-table">
+              <thead>
+                <tr>
+                  <th style="width:24%;">Komponen</th>
+                  <th style="width:36%;">Baseline (Standar)</th>
+                  <th style="width:40%;">Improved (Usulan Kami)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Rekor Awal</strong><br><span class="mono" style="font-size:13px;color:var(--sage);">Upper Bound</span></td>
+                  <td><span class="badge-pruned">Kosong (tak hingga)</span><br>Harus menemukan 1 rute penuh dulu baru bisa memangkas.</td>
+                  <td><span class="badge-win">Multi-Start Nearest Neighbor</span><br>Cari rute cepat dari tiap kota awal sebelum B&amp;B dimulai; pemangkasan langsung aktif.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Estimasi Jarak</strong><br><span class="mono" style="font-size:13px;color:var(--sage);">Lower Bound</span></td>
+                  <td><span class="badge-pruned">Jarak keluar terkecil saja</span><br>Longgar — tidak memperhitungkan biaya masuk ke kota tujuan.</td>
+                  <td><span class="badge-win">Reduced Cost Matrix (RCM)</span><br>Hitung biaya wajib baris dan kolom sekaligus; batas jauh lebih ketat namun tetap aman.</td>
+                </tr>
+                <tr class="is-highlight">
+                  <td><strong>3. Urutan Telusur</strong><br><span class="mono" style="font-size:13px;color:var(--crimson);">Search Strategy</span></td>
+                  <td><span class="badge-pruned">Depth-First Search (DFS)</span><br>Turun ke cabang pertama tanpa melihat potensi cabang lain.</td>
+                  <td><span class="badge-win">Best-First Search (Min-Heap)</span><br>Selalu buka cabang dengan estimasi termurah lebih dulu; berhenti seketika saat batas kalah.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="notes">
+            <strong>[Rofiif — 1 menit]</strong> Terima kasih Davin. Ini ringkasan 3 perbaikan yang kami lakukan. Pertama, pasang rekor awal pakai Nearest Neighbor. Kedua, perketat estimasi batas bawah pakai Reduced Cost Matrix. Ketiga, ubah urutan pencarian dari DFS menjadi Best-First Search. Mari kita bedah cara kerjanya secara sederhana tanpa rumus rumit.
+          </aside>
+        </section>
+
+        <!-- SLIDE 5: Nearest Neighbor + Reduced Cost Matrix -->
+        <section data-act="1" data-presenter="Rofiif Zufar Allam (01085240018)">
+          <h2>Pasang Patokan Cepat &amp; Estimasi Lebih Ketat</h2>
+          <div class="split-2">
+            <div>
+              <h3>1. Nearest Neighbor (Rekor Awal)</h3>
+              <p>Bayangkan kurir yang selalu memilih kota terdekat berikutnya yang belum dikunjungi. Meski belum tentu paling optimal, rute "cukup bagus" ini langsung jadi <strong>batas atas awal</strong>.</p>
+              <p>Kami menjalankannya dari setiap kemungkinan kota awal, lalu mengambil total jarak terpendek. Efeknya: <strong>cabang mahal langsung gugur sejak langkah pertama</strong>.</p>
+
+              <h3 style="margin-top:28px;">2. Reduced Cost Matrix (RCM)</h3>
+              <p>Setiap rute valid pasti <strong>keluar sekali</strong> dari tiap kota (baris) dan <strong>masuk sekali</strong> ke tiap kota (kolom). Jadi, jarak terkecil di setiap baris dan kolom adalah <strong>biaya wajib</strong> yang tidak mungkin dihindari.</p>
+              <p>Total pengurangan baris + kolom inilah yang jadi estimasi batas bawah yang jauh lebih realistis dibanding melihat jalan keluar saja.</p>
+            </div>
+
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Cara Kerja RCM (Contoh 4 Kota)</span>
+                <span>Biaya Wajib = 20 + 2 = 22 km</span>
+              </div>
+              <p style="font-size:16px;margin-bottom:14px;">Kurangi tiap baris dengan nilai terkecilnya (total <strong>20</strong>), lalu kurangi Kolom A yang belum punya angka 0 sebesar <strong>2</strong>:</p>
+              <table class="mini-matrix">
+                <thead>
+                  <tr>
+                    <th>Dari \ Ke</th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>C</th>
+                    <th>D</th>
+                    <th>Min Baris</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>A</strong></td>
+                    <td class="inf">&infin;</td>
+                    <td>10 &rarr; <strong>6</strong></td>
+                    <td>15 &rarr; <strong>11</strong></td>
+                    <td class="zero">4 &rarr; 0</td>
+                    <td style="color:var(--crimson);font-weight:700;">4</td>
+                  </tr>
+                  <tr>
+                    <td><strong>B</strong></td>
+                    <td>7 &rarr; <strong>2</strong></td>
+                    <td class="inf">&infin;</td>
+                    <td class="zero">5 &rarr; 0</td>
+                    <td>9 &rarr; <strong>4</strong></td>
+                    <td style="color:var(--crimson);font-weight:700;">5</td>
+                  </tr>
+                  <tr>
+                    <td><strong>C</strong></td>
+                    <td>10 &rarr; <strong>2</strong></td>
+                    <td class="zero">8 &rarr; 0</td>
+                    <td class="inf">&infin;</td>
+                    <td>12 &rarr; <strong>4</strong></td>
+                    <td style="color:var(--crimson);font-weight:700;">8</td>
+                  </tr>
+                  <tr>
+                    <td><strong>D</strong></td>
+                    <td>7 &rarr; <strong>4</strong></td>
+                    <td class="zero">3 &rarr; 0</td>
+                    <td>10 &rarr; <strong>7</strong></td>
+                    <td class="inf">&infin;</td>
+                    <td style="color:var(--crimson);font-weight:700;">3</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p style="font-size:15px;margin-top:16px;margin-bottom:0;color:var(--sage);"><strong>Total batas bawah = 22 km:</strong> Baris (4+5+8+3 = 20) + Kolom A (min 2). Tanpa mencoba satu pun rute, jarak pasti &ge; 22 km.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Rofiif — 1.5 menit]</strong> Pertama, Nearest Neighbor itu seperti "cek cepat" di awal supaya kita punya patokan rekor jarak sebelum mulai mencari. Kedua, Reduced Cost Matrix (RCM) memanfaatkan logika sederhana: setiap kota pasti ditinggalkan sekali dan dimasuki sekali. Nilai terkecil tiap baris dan kolom kita tarik keluar sebagai "biaya wajib". Semakin ketat estimasi ini, semakin cepat kita tahu cabang mana yang percuma dilanjutkan.
+          </aside>
+        </section>
+
+        <!-- SLIDE 6: Best-First Search -->
+        <section data-act="1" data-presenter="Rofiif Zufar Allam (01085240018)">
+          <h2>Best-First Search: Dahulukan Cabang Paling Menjanjikan</h2>
+          <div class="split-wide-right">
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Antrean Prioritas (Min-Heap)</span>
+                <span>Rekor UB = 214 km</span>
+              </div>
+              <svg viewBox="0 0 360 295" width="100%" height="285" role="img" aria-label="Ilustrasi antrean prioritas Best-First Search berdasarkan estimasi terkecil">
+                <!-- Queue items -->
+                <rect x="16" y="16" width="328" height="54" fill="#1D3545"/>
+                <text x="32" y="39" font-family="JetBrains Mono" font-size="12" fill="#E3A79E">PRIORITAS #1 · DIBUKA DULU</text>
+                <text x="32" y="59" font-family="Atkinson Hyperlegible" font-size="16" font-weight="700" fill="#FAF7F0">Cabang B &rarr; D · Estimasi 188 km</text>
+
+                <rect x="16" y="84" width="328" height="52" fill="#FAF7F0" stroke="#1D3545" stroke-width="1.5"/>
+                <text x="32" y="106" font-family="JetBrains Mono" font-size="12" fill="#4D6B59">PRIORITAS #2 · MENUNGGU</text>
+                <text x="32" y="125" font-family="Atkinson Hyperlegible" font-size="16" fill="#1D3545">Cabang B &rarr; C · Estimasi 197 km</text>
+
+                <rect x="16" y="150" width="328" height="52" fill="#FAF7F0" stroke="#1D3545" stroke-width="1.5"/>
+                <text x="32" y="172" font-family="JetBrains Mono" font-size="12" fill="#4D6B59">PRIORITAS #3 · MENUNGGU</text>
+                <text x="32" y="191" font-family="Atkinson Hyperlegible" font-size="16" fill="#1D3545">Cabang A &rarr; C · Estimasi 209 km</text>
+
+                <!-- Cut line -->
+                <line x1="8" y1="218" x2="352" y2="218" stroke="#B8332A" stroke-width="2" stroke-dasharray="6 4"/>
+                <text x="180" y="213" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#B8332A">BATAS REKOR SAAT INI: 214 KM</text>
+
+                <rect x="16" y="232" width="328" height="50" fill="#EBE5D8" stroke="#778791" stroke-dasharray="4 3"/>
+                <text x="32" y="253" font-family="JetBrains Mono" font-size="12" fill="#536672">&times; LANGSUNG BERHENTI / DIPANGKAS</text>
+                <text x="32" y="272" font-family="Atkinson Hyperlegible" font-size="15" fill="#536672" text-decoration="line-through">Cabang A &rarr; D · Estimasi 226 km</text>
+              </svg>
+            </div>
+
+            <div>
+              <h3>Cara Kerja yang Lebih Terarah</h3>
+              <ul class="point-list" style="margin-top:16px;">
+                <li>
+                  <svg class="point-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7-7 7 7"/></svg>
+                  <div><strong>Selalu pilih estimasi termurah:</strong> Semua cabang aktif disimpan di antrean prioritas (<em>min-heap</em>). Cabang dengan taksiran jarak terkecil selalu diperiksa paling awal.</div>
+                </li>
+                <li>
+                  <svg class="point-icon sage" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+                  <div><strong>Aturan berhenti instan:</strong> Begitu cabang termurah di puncak antrean nilainya sudah &ge; rekor terbaik, <strong>pencarian langsung selesai</strong>. Tidak perlu mengecek sisa antrean karena semuanya pasti lebih mahal.</div>
+                </li>
+                <li>
+                  <svg class="point-icon sage" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M4 6h16M4 18h10"/></svg>
+                  <div><strong>Sinergi dengan Nearest Neighbor:</strong> Cabang yang sejak awal lebih mahal dari rekor NN bahkan tidak pernah dimasukkan ke antrean, sehingga menghemat memori.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Rofiif — 1 menit]</strong> Strategi ketiga adalah Best-First Search. Alih-alih nekat turun ke cabang pertama seperti DFS, kita taruh semua cabang aktif ke dalam antrean prioritas dan selalu buka yang estimasinya paling kecil. Keuntungan besarnya: begitu cabang teratas saja sudah kalah dari rekor kita, program langsung stop dan hasil dijamin 100% optimal. Pembuktiannya di 82 eksperimen akan dibawakan oleh Yohanes.
+          </aside>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- BABAK 3: YOHANES BANDUNG BONDOWOSO (Slide 7–9)               -->
+        <!-- ============================================================ -->
+
+        <!-- SLIDE 7: Desain Eksperimen & Verifikasi Held-Karp -->
+        <section data-act="2" data-presenter="Yohanes Bandung Bondowoso (01085250015)">
+          <h2>Metodologi Uji: 82 Skenario &amp; Verifikasi Eksak</h2>
+          <div class="split-2">
+            <div>
+              <p>Agar perbandingan adil dan dapat diulang, seluruh pengujian memakai <strong>Python 3.9 murni</strong> (tanpa library eksternal) dengan <em>fixed seed</em> dan batas waktu <strong>10 detik</strong> per uji pada macOS Apple Silicon.</p>
+              <div class="markers-row" style="margin-top:26px;">
+                <div>
+                  <div class="metric-val ink">82</div>
+                  <div class="metric-lbl">Data uji deterministik (n = 6 s.d. 16)</div>
+                </div>
+                <div>
+                  <div class="metric-val sage">100%</div>
+                  <div class="metric-lbl">Akurasi jarak optimal cocok dengan Held-Karp</div>
+                </div>
+                <div>
+                  <div class="metric-val">10 dtk</div>
+                  <div class="metric-lbl">Batas waktu adil per skenario uji</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Cakupan Dataset &amp; Validasi</span>
+                <span>unittest otomatis</span>
+              </div>
+              <ul class="point-list" style="gap:16px;">
+                <li>
+                  <svg class="point-icon sage" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>
+                  <div><strong>Graf Simetris Euclidean:</strong> Jarak pergi = pulang (uji skala 6 sampai 16 kota).</div>
+                </li>
+                <li>
+                  <svg class="point-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                  <div><strong>Graf Asimetris Logistik:</strong> Jarak pergi &ne; pulang, meniru jalan satu arah dan kemacetan.</div>
+                </li>
+                <li>
+                  <svg class="point-icon sage" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+                  <div><strong>Graf Clustered &amp; Studi Kasus:</strong> Wilayah berkelompok + 12 titik pengiriman karton Jabodetabek.</div>
+                </li>
+                <li>
+                  <svg class="point-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                  <div><strong>Oracle Held-Karp DP:</strong> Dipakai memverifikasi bahwa versi Improved tidak pernah meleset dari jarak terpendek sejati.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Yohanes — 1 menit]</strong> Terima kasih Rofiif. Untuk menguji apakah 3 perbaikan tadi benar-benar berdampak, kami merancang 82 data uji deterministik dari 6 sampai 16 kota—baik simetris, asimetris, maupun clustered. Yang paling penting: seluruh hasilnya hingga n=13 kami cek otomatis melawan algoritma eksak Held-Karp, dan hasilnya 100% sama persis.
+          </aside>
+        </section>
+
+        <!-- SLIDE 8: Hasil Skala Uji (Speedup & Node Reduction) -->
+        <section data-act="2" data-presenter="Yohanes Bandung Bondowoso (01085250015)">
+          <h2>Hasil Skala: Pangkas &gt;99% Node &amp; Bebas Timeout</h2>
+          <div class="split-wide-left">
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Rata-Rata Waktu Eksekusi (ms, Skala Log)</span>
+                <span>n = 6 s.d. 16</span>
+              </div>
+              <svg viewBox="0 0 560 300" width="100%" height="290" role="img" aria-label="Grafik perbandingan waktu eksekusi Baseline vs Improved dari 6 hingga 16 kota">
+                <!-- Grid lines (log scale: 0.01=260, 0.1=220, 1=180, 10=140, 100=100, 1000=60, 10000=20) -->
+                <g stroke="#1D3545" stroke-opacity="0.14" stroke-dasharray="4 4">
+                  <line x1="60" y1="20" x2="535" y2="20"/>
+                  <line x1="60" y1="60" x2="535" y2="60"/>
+                  <line x1="60" y1="100" x2="535" y2="100"/>
+                  <line x1="60" y1="140" x2="535" y2="140"/>
+                  <line x1="60" y1="180" x2="535" y2="180"/>
+                  <line x1="60" y1="220" x2="535" y2="220"/>
+                  <line x1="60" y1="260" x2="535" y2="260"/>
+                </g>
+                <!-- Timeout line at 10,000 ms -->
+                <line x1="60" y1="20" x2="535" y2="20" stroke="#B8332A" stroke-width="1.4" stroke-dasharray="6 4"/>
+                <text x="530" y="14" text-anchor="end" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#B8332A">BATAS TIMEOUT 10.000 ms</text>
+
+                <!-- Y labels -->
+                <g font-family="JetBrains Mono" font-size="11" fill="#536672" text-anchor="end">
+                  <text x="52" y="24">10s</text>
+                  <text x="52" y="64">1s</text>
+                  <text x="52" y="104">100ms</text>
+                  <text x="52" y="144">10ms</text>
+                  <text x="52" y="184">1ms</text>
+                  <text x="52" y="224">0.1ms</text>
+                </g>
+                <!-- X labels (n=6:75, 8:140, 10:205, 12:270, 13:335, 14:400, 15:465, 16:525) -->
+                <g font-family="JetBrains Mono" font-size="11" fill="#1D3545" text-anchor="middle">
+                  <text x="75" y="282">6</text>
+                  <text x="140" y="282">8</text>
+                  <text x="205" y="282">10</text>
+                  <text x="270" y="282">12</text>
+                  <text x="335" y="282">13</text>
+                  <text x="400" y="282">14</text>
+                  <text x="465" y="282">15</text>
+                  <text x="525" y="282">16</text>
+                </g>
+
+                <!-- Baseline Symmetric (muted dark dashed) -->
+                <polyline fill="none" stroke="#778791" stroke-width="2.5" stroke-dasharray="6 4"
+                  points="75,232 140,187 205,142 270,100 335,77 400,59 465,42 525,25"/>
+                <!-- Baseline Asymmetric (lighter slate dashed) -->
+                <polyline fill="none" stroke="#93A1A9" stroke-width="2" stroke-dasharray="3 3"
+                  points="75,236 140,195 205,153 270,111 335,87 400,72 465,46 525,28"/>
+
+                <!-- Improved Symmetric (sage solid) -->
+                <polyline fill="none" stroke="#4D6B59" stroke-width="3"
+                  points="75,218 140,185 205,153 270,120 335,101 400,82 465,65 525,45"/>
+                <!-- Improved Asymmetric (crimson solid) -->
+                <polyline fill="none" stroke="#B8332A" stroke-width="3.2"
+                  points="75,218 140,192 205,165 270,137 335,124 400,103 465,76 525,62"/>
+
+                <!-- End dots -->
+                <circle cx="525" cy="25" r="4.5" fill="#778791"/>
+                <circle cx="525" cy="45" r="5" fill="#4D6B59"/>
+                <circle cx="525" cy="62" r="5.5" fill="#B8332A"/>
+
+                <!-- Direct curve labels -->
+                <text x="392" y="42" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#536672">Baseline (timeout n=16)</text>
+                <text x="520" y="96" text-anchor="end" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#4D6B59">Improved Simetris</text>
+                <text x="520" y="114" text-anchor="end" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#B8332A">Improved Asimetris</text>
+              </svg>
+            </div>
+
+            <div>
+              <h3>Temuan Kunci</h3>
+              <ul class="point-list" style="margin-top:14px;">
+                <li>
+                  <svg class="point-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+                  <div><strong>Mulai unggul di n &ge; 10:</strong> Pemangkasan node menembus <strong>98,3% – 99,75%</strong> pada graf simetris maupun asimetris.</div>
+                </li>
+                <li>
+                  <svg class="point-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                  <div><strong>Percepatan puncak di n = 13:</strong> Hingga <strong>4,01&times; lebih cepat</strong> (simetris) dan <strong>8,09&times; lebih cepat</strong> (asimetris).</div>
+                </li>
+                <li>
+                  <svg class="point-icon sage" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <div><strong>Tuntas di n = 16:</strong> Baseline gagal <em>timeout</em> 10 detik pada 2/3 uji simetris &amp; 1/3 asimetris, sedangkan Improved <strong>selesai 100%</strong> (0,90 dtk asimetris; 2,41 dtk simetris).</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Yohanes — 1 menit]</strong> Grafik ini menggunakan skala logaritmik karena perbedaan waktunya sangat besar. Di 6–8 kota, garisnya berhimpitan, bahkan Baseline sedikit lebih cepat. Tapi mulai 10 kota ke atas, metode Improved jauh di bawah. Puncaknya di 16 kota: Baseline mulai terkena timeout 10 detik, sedangkan Improved menuntaskan semuanya di bawah 2,5 detik—bahkan 0,9 detik untuk graf asimetris.
+          </aside>
+        </section>
+
+        <!-- SLIDE 9: Uji Ablasi (n = 12) -->
+        <section data-act="2" data-presenter="Yohanes Bandung Bondowoso (01085250015)">
+          <h2>Uji Ablasi (n = 12): Siapa Penyumbang Terbesar?</h2>
+          <p style="margin-bottom:24px;">Kami menyalakan tiga optimasi satu per satu pada 10 skenario 12 kota untuk melihat kontribusi nyata masing-masing komponen.</p>
+
+          <div class="atlas-plate">
+            <div class="plate-caption">
+              <span>Rata-Rata Node Dieksplorasi · 10 Instance (n = 12)</span>
+              <span>Waktu &amp; Memori</span>
+            </div>
+            <div class="bar-list">
+              <div class="bar-row">
+                <div class="bar-label">1. Baseline DFS + MinEdge<span class="bar-sub">75,50 ms · 1,8 KiB</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div>
+                <div class="bar-val">119.407 node</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">2. + Nearest Neighbor saja<span class="bar-sub">52,86 ms · 1,9 KiB</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:71.2%;"></div></div>
+                <div class="bar-val">85.081 node</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">3. + RCM saja (masih DFS)<span class="bar-sub">22,89 ms · 111,3 KiB</span></div>
+                <div class="bar-track"><div class="bar-fill sage" style="width:3.2%;"></div></div>
+                <div class="bar-val" style="color:var(--sage);">1.036 node</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">4. Best-First + RCM (tanpa NN)<span class="bar-sub">27,85 ms · 6.863 KiB (boros!)</span></div>
+                <div class="bar-track"><div class="bar-fill sage" style="width:2.5%;"></div></div>
+                <div class="bar-val">837 node</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label" style="color:var(--crimson);">5. Usulan Lengkap (BFS+RCM+NN)<span class="bar-sub" style="color:var(--crimson);">22,19 ms · 1.883 KiB (-72,6% RAM)</span></div>
+                <div class="bar-track"><div class="bar-fill crimson" style="width:2.5%;"></div></div>
+                <div class="bar-val" style="color:var(--crimson);">836 node</div>
+              </div>
+            </div>
+          </div>
+          <p style="margin-top:18px;font-size:19px;"><strong>Kesimpulan ablasi:</strong> <strong>RCM</strong> menyumbang pemangkasan node terbesar (119 ribu &rarr; 1.036), sementara <strong>Nearest Neighbor</strong> krusial menekan memori Best-First hingga <strong>72,6%</strong>.</p>
+          <aside class="notes">
+            <strong>[Yohanes — 1 menit]</strong> Dari uji ablasi ini ada dua temuan menarik. Pertama, RCM adalah pahlawan utamanya: sendirian saja ia menjatuhkan jumlah node dari 119 ribu ke sekitar 1.000. Kedua, lihat baris 4 vs baris 5: Best-First tanpa Nearest Neighbor memorinya membengkak ke 6.863 KiB, tapi begitu Nearest Neighbor dinyalakan, memorinya anjlok 72,6% sekaligus jadi yang tercepat. Sekarang kita lihat penerapannya di studi kasus nyata oleh Firmansyah.
+          </aside>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- BABAK 4: MUHAMMAD FIRMANSYAH EFFENDI (Slide 10–11)           -->
+        <!-- ============================================================ -->
+
+        <!-- SLIDE 10: Studi Kasus Pengiriman Karton 12 Lokasi Jabodetabek -->
+        <section class="slide-contours" data-act="3" data-presenter="Muhammad Firmansyah Effendi (01085250020)">
+          <h2>Studi Kasus: Rute Karton 12 Titik Jabodetabek</h2>
+          <div class="split-wide-right">
+            <div>
+              <p>Diadaptasi dari konteks distribusi produk karton industri kemasan (Aisyah dkk., 2024): <strong>1 gudang awal di Tangerang</strong> mengantar ke <strong>11 titik</strong> lintas Jakarta, Bekasi, Cikarang, Depok, dan Serpong dengan jarak asimetris.</p>
+              <div class="markers-row" style="grid-template-columns:1fr 1fr;margin-top:24px;">
+                <div>
+                  <div class="metric-val">214,0 km</div>
+                  <div class="metric-lbl">Total jarak rute optimal (terverifikasi Held-Karp)</div>
+                </div>
+                <div>
+                  <div class="metric-val sage">12 segmen</div>
+                  <div class="metric-lbl">Segmen terpanjang: Cikarang &rarr; Depok (44 km)</div>
+                </div>
+              </div>
+              <p style="margin-top:20px;font-size:18px;color:var(--sage);"><strong>Fakta menarik:</strong> Multi-Start Nearest Neighbor langsung menemukan rute 214,0 km di awal, lalu RCM + Best-First membuktikan keoptimalannya hanya dalam 340 node.</p>
+            </div>
+
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Urutan Rute Optimal · 214,0 km</span>
+                <span>Asimetris · n = 12</span>
+              </div>
+              <svg viewBox="0 0 540 205" width="100%" height="195" role="img" aria-label="Peta skematik 12 titik rute pengiriman karton Jabodetabek">
+                <!-- Route loop -->
+                <path d="M90 105 L145 55 L205 38 L265 40 L330 50 L392 64 L442 78 L495 102 L385 162 L270 165 L145 168 L52 145 Z"
+                      fill="none" stroke="#B8332A" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Nodes -->
+                <circle cx="90" cy="105" r="8" fill="#1D3545"/>
+                <circle cx="145" cy="55" r="5" fill="#B8332A"/>
+                <circle cx="205" cy="38" r="5" fill="#B8332A"/>
+                <circle cx="265" cy="40" r="5" fill="#B8332A"/>
+                <circle cx="330" cy="50" r="5" fill="#B8332A"/>
+                <circle cx="392" cy="64" r="5" fill="#B8332A"/>
+                <circle cx="442" cy="78" r="5" fill="#B8332A"/>
+                <circle cx="495" cy="102" r="6" fill="#B8332A"/>
+                <circle cx="385" cy="162" r="6" fill="#B8332A"/>
+                <circle cx="270" cy="165" r="5" fill="#B8332A"/>
+                <circle cx="145" cy="168" r="5" fill="#B8332A"/>
+                <circle cx="52" cy="145" r="5" fill="#B8332A"/>
+
+                <!-- Key Labels -->
+                <text x="90" y="92" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#1D3545">0. TANGERANG</text>
+                <text x="145" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2C414E">Cengkareng</text>
+                <text x="265" y="26" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2C414E">Pluit</text>
+                <text x="392" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2C414E">Cakung</text>
+                <text x="495" y="88" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#B8332A">Cikarang</text>
+                <text x="385" y="185" text-anchor="middle" font-family="JetBrains Mono" font-size="10" font-weight="700" fill="#B8332A">Depok (44 km)</text>
+                <text x="270" y="185" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2C414E">Serpong</text>
+                <text x="145" y="188" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2C414E">Balaraja</text>
+                <text x="44" y="164" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#2C414E">Cikupa</text>
+              </svg>
+              <div class="leg-flow">
+                <span class="leg-chip depot">Tangerang</span>
+                <span class="leg-chip">Cengkareng 16</span>
+                <span class="leg-chip">Kapuk 9</span>
+                <span class="leg-chip">Pluit 7</span>
+                <span class="leg-chip">Sunter 12</span>
+                <span class="leg-chip">Cakung 12</span>
+                <span class="leg-chip">Bekasi Brt 11</span>
+                <span class="leg-chip">Cikarang 20</span>
+                <span class="leg-chip peak">Depok 44</span>
+                <span class="leg-chip">Serpong 25</span>
+                <span class="leg-chip">Balaraja 32</span>
+                <span class="leg-chip">Cikupa 11</span>
+                <span class="leg-chip depot">Tangerang 15</span>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Firmansyah — 1.5 menit]</strong> Terima kasih Yohanes. Agar tidak berhenti di angka abstrak, kami membuat simulasi pengiriman karton 12 lokasi di Jabodetabek—berangkat dari Warehouse Tangerang, memutar lewat Jakarta Utara, Bekasi, Cikarang, lalu balik lewat Depok, Serpong, Balaraja, dan Cikupa. Total rute terpendeknya tepat 214,0 km dan diverifikasi eksak oleh Held-Karp.
+          </aside>
+        </section>
+
+        <!-- SLIDE 11: Perbandingan Studi Kasus & Cue Demo CLI -->
+        <section data-act="3" data-presenter="Muhammad Firmansyah Effendi (01085250020)">
+          <h2>Efisiensi di Studi Kasus &amp; Demo Program</h2>
+          <div class="split-2">
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Jabodetabek Carton Delivery (n = 12)</span>
+                <span>Optimal: 214,0 km</span>
+              </div>
+              <div class="compare-stack" style="margin-bottom:0;">
+                <div class="compare-line">
+                  <div>
+                    <div class="state-tag pruned">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+                      BASELINE DFS
+                    </div>
+                    <div class="big-figure pruned">17.392</div>
+                  </div>
+                  <div class="compare-note">node diperiksa<br><strong>12,79 ms</strong> · 1,7 KiB</div>
+                </div>
+                <div class="compare-line">
+                  <div>
+                    <div class="state-tag optimal">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+                      IMPROVED (NN + RCM + BFS)
+                    </div>
+                    <div class="big-figure optimal">340</div>
+                  </div>
+                  <div class="compare-note"><strong>98,05% lebih hemat node</strong><br><strong>9,53 ms</strong> (1,34&times;) · 244,1 KiB</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3>Demo Langsung di Terminal</h3>
+              <p>Program kami siap dijalankan langsung lewat CLI tanpa instalasi tambahan untuk memverifikasi rute dan perbandingan performa secara <em>real-time</em>.</p>
+              <div class="cli-sheet" style="margin-top:16px;">
+                <div><span class="cli-prompt">$ </span>python3 src/main.py --mode case_study --verify</div>
+                <div class="cli-out">
+                  Oracle (Held-Karp) : 214.0 km [EXACT]<br>
+                  Baseline DFS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : 214.0 km | 17,392 nodes | 12.79 ms<br>
+                  Improved B&amp;B&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : 214.0 km |&nbsp;&nbsp;&nbsp; 340 nodes |&nbsp; 9.53 ms<br>
+                  Node Reduction&nbsp;&nbsp;&nbsp;&nbsp; : 98.05% | Match: VERIFIED
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Firmansyah — 1 menit + opsional 30 dtk live demo]</strong> Ini hasil perbandingan di studi kasus Jabodetabek: jumlah node turun drastis 98,05% dari 17.392 menjadi 340 node saja, dan waktu eksekusi 1,34 kali lebih cepat. [Opsional: jalankan perintah CLI di terminal sekarang untuk demo singkat]. Meski hasilnya bagus, tentu ada sisi trade-off yang perlu kita pahami—akan dijelaskan oleh Ferry.
+          </aside>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- BABAK 5: FERRY YOSHUA SANAKY (Slide 12–13)                   -->
+        <!-- ============================================================ -->
+
+        <!-- SLIDE 12: Trade-off & Keterbatasan -->
+        <section data-act="4" data-presenter="Ferry Yoshua Sanaky (01085250017)">
+          <h2>Sisi Jujur: Trade-off Waktu vs Memori</h2>
+          <div class="split-2">
+            <div>
+              <p>Optimasi selalu punya harga. Kami mencatat tiga keterbatasan nyata agar pemilihan algoritma tetap tepat guna sesuai skala masalah:</p>
+              <ul class="point-list" style="margin-top:22px;">
+                <li>
+                  <svg class="point-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg>
+                  <div><strong>Pemakaian memori jauh lebih besar:</strong> Best-First menyimpan salinan submatriks di antrean. Pada <strong>n = 16 simetris</strong>, memori melonjak ke <strong>~189 MB</strong> dibanding <strong>&lt;2 KiB</strong> pada DFS standar.</div>
+                </li>
+                <li>
+                  <svg class="point-icon sage" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+                  <div><strong>Skala sangat kecil (n &le; 8):</strong> Baseline justru sedikit lebih cepat (0,05 ms vs 0,11 ms di n=6) karena biaya persiapan NN &amp; RCM belum sebanding.</div>
+                </li>
+                <li>
+                  <svg class="point-icon muted" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+                  <div><strong>Batas implementasi:</strong> Masih memakai Python murni dan data simulasi jarak tetap (belum kondisi lalu lintas dinamis).</div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="atlas-plate">
+              <div class="plate-caption">
+                <span>Trade-off Memori Puncak (Simetris)</span>
+                <span>DFS vs Best-First RCM</span>
+              </div>
+              <table class="atlas-table">
+                <thead>
+                  <tr>
+                    <th>Kota (n)</th>
+                    <th class="num">Baseline DFS</th>
+                    <th class="num">Improved (Heap)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">n = 8</td>
+                    <td class="num">0,9 KiB</td>
+                    <td class="num">36,8 KiB</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">n = 12</td>
+                    <td class="num">1,5 KiB</td>
+                    <td class="num">2,5 MB</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">n = 14</td>
+                    <td class="num">1,6 KiB</td>
+                    <td class="num">21,8 MB</td>
+                  </tr>
+                  <tr class="is-highlight">
+                    <td class="mono">n = 16</td>
+                    <td class="num">1,7 KiB</td>
+                    <td class="num">189,0 MB</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p style="font-size:15px;margin-top:16px;margin-bottom:0;color:var(--ink-muted);">Aturan praktis: <strong>n &le; 8</strong> cukup Baseline; <strong>n &ge; 10</strong> gunakan Improved untuk menghemat waktu drastis.</p>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Ferry — 1 menit]</strong> Terima kasih Firmansyah. Secara jujur, metode Improved tidak menang di semua aspek. Di tabel kanan terlihat trade-off utamanya: kita menukar memori untuk kecepatan. Di 16 kota simetris, DFS cuma butuh 1,7 KiB, sementara Improved memakai hampir 189 MB karena menyimpan banyak submatriks di antrean. Dan untuk ukuran sangat kecil di bawah 8 kota, Baseline justru sedikit lebih gesit.
+          </aside>
+        </section>
+
+        <!-- SLIDE 13: Kesimpulan & Penutup -->
+        <section class="slide-contours" data-act="4" data-presenter="Ferry Yoshua Sanaky (01085250017)">
+          <h2>Kesimpulan &amp; Arah Pengembangan</h2>
+          <div class="split-2">
+            <div>
+              <h3>Ringkasan Capaian</h3>
+              <ul class="point-list" style="margin-top:14px;">
+                <li>
+                  <svg class="point-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+                  <div><strong>100% Tetap Optimal:</strong> Semua rute identik dengan Baseline dan verifikasi Held-Karp.</div>
+                </li>
+                <li>
+                  <svg class="point-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+                  <div><strong>Efisiensi Masif:</strong> Pangkas <strong>&gt;99% node</strong> (n &ge; 12), percepat hingga <strong>8,09&times;</strong>, dan tuntaskan n = 16 tanpa <em>timeout</em>.</div>
+                </li>
+                <li>
+                  <svg class="point-icon sage" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+                  <div><strong>Sinergi Nyata:</strong> RCM memangkas cabang paling drastis, sedangkan Nearest Neighbor menekan lonjakan memori Best-First sebesar <strong>72,6%</strong>.</div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="divider-left">
+              <h3>Pengembangan Berikutnya</h3>
+              <ul class="point-list" style="margin-top:14px;">
+                <li>
+                  <svg class="point-icon sage" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                  <div><strong>Hemat memori antrean:</strong> Batasi ukuran <em>heap</em> (pendekatan hybrid BFS-DFS) dan hindari penyalinan matriks penuh per cabang.</div>
+                </li>
+                <li>
+                  <svg class="point-icon sage" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                  <div><strong>Port ke C++ / Rust:</strong> Menembus skala kota lebih besar dengan kecepatan bahasa terkompilasi.</div>
+                </li>
+              </ul>
+              <p style="margin-top:26px;font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--crimson);">Terima Kasih · Sesi Tanya Jawab</p>
+            </div>
+          </div>
+
+          <div class="team-grid">
+            <div>
+              <div class="member-name">Davin Savero</div>
+              <div class="member-nim">01085250016 · Babak 1</div>
+            </div>
+            <div>
+              <div class="member-name">Rofiif Zufar Allam</div>
+              <div class="member-nim">01085240018 · Babak 2</div>
+            </div>
+            <div>
+              <div class="member-name">Yohanes B. Bondowoso</div>
+              <div class="member-nim">01085250015 · Babak 3</div>
+            </div>
+            <div>
+              <div class="member-name">M. Firmansyah Effendi</div>
+              <div class="member-nim">01085250020 · Babak 4</div>
+            </div>
+            <div>
+              <div class="member-name">Ferry Yoshua Sanaky</div>
+              <div class="member-nim">01085250017 · Babak 5</div>
+            </div>
+          </div>
+          <aside class="notes">
+            <strong>[Ferry — 1 menit]</strong> Sebagai penutup: penggabungan Nearest Neighbor, Reduced Cost Matrix, dan Best-First Search terbukti memangkas lebih dari 99% node pencarian sambil menjaga rute 100% optimal. Ke depannya, konsumsi memori bisa ditekan dengan membatasi ukuran heap atau porting ke C++. Sekian presentasi dari kelompok kami, terima kasih, kami buka sesi tanya jawab.
+          </aside>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Persistent Atlas Footer & Interactive Controls -->
+  <footer class="atlas-footer" aria-label="Status Presentasi dan Kontrol Navigasi">
+    <div class="footer-left">
+      <span class="presenter-pill" id="presenterLabel">Davin Savero (01085250016)</span>
+      <span class="affiliation">S1 Informatika · Fakultas AI &amp; Data Science · Universitas Pelita Harapan</span>
+    </div>
+    <div class="footer-controls">
+      <button class="nav-btn" id="btnOverview" type="button" title="Mode Ringkasan Slide (Tekan O)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="1.5" width="5" height="5"/><rect x="1.5" y="9.5" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/></svg>
+        <span class="btn-label">Peta Slide</span>
+      </button>
+      <button class="nav-btn" id="btnPrev" type="button" aria-label="Slide sebelumnya">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+        <span class="btn-label">Prev</span>
+      </button>
+      <span class="slide-counter" id="slideCounter">01 / 13</span>
+      <button class="nav-btn" id="btnNext" type="button" aria-label="Slide berikutnya">
+        <span class="btn-label">Next</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+  <script>
+    const deck = new Reveal({
+      width: 1440,
+      height: 776,
+      margin: 0,
+      minScale: 0.2,
+      maxScale: 2.0,
+      center: false,
+      hash: true,
+      controls: false,
+      progress: false,
+      slideNumber: false,
+      scrollActivationWidth: null,
+      transition: 'fade',
+      transitionSpeed: 'fast',
+      plugins: [RevealNotes]
+    });
+
+    const actButtons = Array.from(document.querySelectorAll('.act-btn'));
+    const presenterLabel = document.getElementById('presenterLabel');
+    const slideCounter = document.getElementById('slideCounter');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnOverview = document.getElementById('btnOverview');
+
+    function syncChrome(event) {
+      const current = event && event.currentSlide ? event.currentSlide : deck.getCurrentSlide();
+      const total = deck.getTotalSlides();
+      const idx = deck.getIndices().h;
+      const act = current ? current.getAttribute('data-act') : '0';
+      const presenter = current ? current.getAttribute('data-presenter') : 'Davin Savero (01085250016)';
+
+      actButtons.forEach((btn) => {
+        const active = btn.getAttribute('data-act') === act;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-current', active ? 'step' : 'false');
+      });
+
+      presenterLabel.textContent = presenter;
+      slideCounter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      btnPrev.disabled = idx === 0;
+      btnNext.disabled = idx >= total - 1;
+    }
+
+    actButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetSlide = Number(btn.getAttribute('data-slide'));
+        deck.slide(targetSlide);
+      });
+    });
+
+    btnPrev.addEventListener('click', () => deck.prev());
+    btnNext.addEventListener('click', () => deck.next());
+    btnOverview.addEventListener('click', () => deck.toggleOverview());
+
+    deck.initialize().then(() => {
+      syncChrome();
+      deck.on('slidechanged', syncChrome);
+    });
+  </script>
+</body>
+</html>
